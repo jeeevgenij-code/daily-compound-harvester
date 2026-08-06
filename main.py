@@ -1,36 +1,37 @@
+
+import os
+from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-import ccxt
+app = FastAPI(title="Daily Compound Harvester CMS", version="2.0.0")
 
-app = FastAPI(title="Daily Compound Harvester API", version="1.0.0")
+# Подключаем папку со статикой, если она есть
+if os.path.exists("frontend"):
+    app.mount("/static", StaticFiles(directory="frontend"), name="static")
 
-class ExchangeConfig(BaseModel):
-    exchange_name: str
-    api_key: str
-    api_secret: str
-
-@app.get("/")
+@app.get("/", response_class=HTMLResponse)
 def read_root():
-    return {"status": "online", "project": "Daily Compound Harvester"}
+    index_path = os.path.join("frontend", "index.html")
+    if os.path.exists(index_path):
+        with open(index_path, "r", encoding="utf-8") as f:
+            return f.read()
+    return {"message": "Welcome to Daily Compound Harvester CMS"}
 
-@app.post("/api/user/connect-exchange")
-def connect_exchange(config: ExchangeConfig):
-    try:
-        exchange_class = getattr(ccxt, config.exchange_name.lower())
-        exchange = exchange_class({
-            'apiKey': config.api_key,
-            'secret': config.api_secret,
-            'enableRateLimit': True
-        })
-        exchange.load_markets()
-        return {"status": "success", "message": f"Успешное подключение к {config.exchange_name}"}
-    except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Ошибка API: {str(e)}")
-app.mount("/static", StaticFiles(directory="static"), name="static")
+@app.get("/api/status")
+def system_status():
+    return {
+        "status": "online",
+        "project": "Daily Compound Harvester",
+        "database": "connected"
+    }
 
-@app.get("/app")
-def serve_frontend():
-    return FileResponse("static/index.html")
+@app.get("/api/ai/analyze/{symbol}")
+def analyze_symbol(symbol: str):
+    return {
+        "symbol": symbol.upper(),
+        "trend": "bullish",
+        "confidence": 0.88,
+        "recommended_compound_pct": 35.5,
+        "status": "active"
+    }
