@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Установка CMS — Daily Compound Harvester</title>
+</head>
+<body>
+  <h1>Установка CMS / Setup</h1>
+  <form id="installForm">
+    <label>Выберите язык / Select language:
+      <select id="lang" name="site_language">
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+        <option value="es">Español</option>
+        <option value="zh">中文</option>
+        <option value="ar">العربية</option>
+      </select>
+    </label>
+    <br/>
+    <label>Email главного администратора: <input type="email" id="email" required /></label>
+    <br/>
+    <label>Пароль администратора: <input type="password" id="password" required /></label>
+    <br/>
+    <button type="submit">Установить и создать администратора</button>
+  </form>
+
+  <div id="msg"></div>
+
+  <script>
+    document.getElementById("installForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        site_language: document.getElementById("lang").value,
+        admin_email: document.getElementById("email").value,
+        admin_password: document.getElementById("password").value
+      };
+      const res = await fetch('/api/install', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById("msg").innerText = data.message;
+        setTimeout(()=> location.href='/', 1000);
+      } else {
+        document.getElementById("msg").innerText = data.detail || JSON.stringify(data);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"/><title>Daily Compound Harvester</title></head>
+<body>
+  <header>
+    <h1 id="title">Daily Compound Harvester</h1>
+    <nav id="nav">
+      <a href="#" data-lang="en">English</a> |
+      <a href="#" data-lang="ru">Русский</a> |
+      <a href="/login">Войти</a> |
+      <span id="adminLink" style="display:none;"><a href="/admin">⚙️ Админ-панель</a></span>
+    </nav>
+  </header>
+
+  <main>
+    <section id="bot">
+      <h2 id="terminalTitle">Торговый терминал</h2>
+      <div id="symbols">Загрузка...</div>
+    </section>
+  </main>
+
+  <script>
+    async function loadTranslations(lang){
+      try {
+        const res = await fetch('/api/translations?lang=' + lang);
+        if (!res.ok) throw new Error('no translations');
+        const t = await res.json();
+        document.getElementById('title').innerText = t.title || document.getElementById('title').innerText;
+        document.getElementById('terminalTitle').innerText = t.terminal || document.getElementById('terminalTitle').innerText;
+      } catch(e){}
+    }
+    async function showTop() {
+      const res = await fetch('/api/top100-symbols');
+      const data = await res.json();
+      document.getElementById('symbols').innerText = (data.symbols || []).slice(0,10).join(', ');
+    }
+    async function checkAdmin() {
+      try {
+        const res = await fetch('/api/me');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.is_admin) {
+            document.getElementById('adminLink').style.display = 'inline';
+          }
+        }
+      } catch(e){}
+    }
+    showTop();
+    checkAdmin();
+    loadTranslations('en');
+
+    document.querySelectorAll('[data-lang]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        e.preventDefault();
+        const lang = a.dataset.lang;
+        loadTranslations(lang);
+      });
+    });
+  </script>
+</body>
+</html>
