@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Compound Harvester</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: #1e293b; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); width: 350px; }
+        h2 { text-align: center; color: #38bdf8; }
+        input, button { width: 100%; padding: 10px; margin: 10px 0; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff; box-sizing: border-box; }
+        button { background: #0284c7; border: none; font-weight: bold; cursor: pointer; }
+        button:hover { background: #0ea5e9; }
+        #result { margin-top: 15px; font-size: 14px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Harvester Panel</h2>
+        <input type="text" id="exchange" placeholder="Биржа (например: binance)" value="binance">
+        <input type="text" id="apiKey" placeholder="API Key">
+        <input type="password" id="apiSecret" placeholder="API Secret">
+        <button onclick="connect()">Подключить биржу</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function connect() {
+            const exchange = document.getElementById('exchange').value;
+            const api_key = document.getElementById('apiKey').value;
+            const api_secret = document.getElementById('apiSecret').value;
+            const resultDiv = document.getElementById('result');
+
+            resultDiv.innerText = "Подключение...";
+            try {
+                let response = await fetch('/api/user/connect-exchange', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ exchange_name: exchange, api_key: api_key, api_secret: api_secret })
+                });
+                let data = await response.json();
+                if(response.ok) {
+                    resultDiv.style.color = "#4ade80";
+                    resultDiv.innerText = data.message;
+                } else {
+                    resultDiv.style.color = "#f87171";
+                    resultDiv.innerText = data.detail;
+                }
+            } catch(e) {
+                resultDiv.style.color = "#f87171";
+                resultDiv.innerText = "Ошибка соединения с сервером";
+            }
+        }
+    </script>
+</body>
+</html>
