@@ -1,50 +1,203 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Установка CMS — Daily Compound Harvester</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --card: rgba(15, 23, 42, 0.9);
+      --border: rgba(148, 163, 184, 0.25);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --success: #34d399;
+      --danger: #fb7185;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg) 0%, #111827 100%);
+    }
+
+    .card {
+      width: min(100%, 480px);
+      padding: 32px;
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: 0 20px 60px rgba(2, 8, 23, 0.35);
+      backdrop-filter: blur(16px);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      font-size: 1rem;
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.8);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    button {
+      margin-top: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      color: white;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.2);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(56, 189, 248, 0.28);
+    }
+
+    button:disabled {
+      opacity: 0.7;
+      cursor: wait;
+      transform: none;
+    }
+
+    .status {
+      min-height: 24px;
+      margin-top: 16px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .hint {
+      margin-top: 12px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
-  <h1>Установка CMS / Setup</h1>
-  <form id="installForm">
-    <label>Выберите язык / Select language:
-      <select id="lang" name="site_language">
-        <option value="ru">Русский</option>
-        <option value="en">English</option>
-        <option value="es">Español</option>
-        <option value="zh">中文</option>
-        <option value="ar">العربية</option>
-      </select>
-    </label>
-    <br/>
-    <label>Email главного администратора: <input type="email" id="email" required /></label>
-    <br/>
-    <label>Пароль администратора: <input type="password" id="password" required /></label>
-    <br/>
-    <button type="submit">Установить и создать администратора</button>
-  </form>
+  <main class="card">
+    <h1>Настройка CMS</h1>
+    <p class="subtitle">Создайте главного администратора и завершите установку платформы.</p>
 
-  <div id="msg"></div>
+    <form id="installForm">
+      <label for="lang">Язык сайта
+        <select id="lang" name="site_language">
+          <option value="ru">Русский</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="zh">中文</option>
+          <option value="ar">العربية</option>
+        </select>
+      </label>
+
+      <label for="email">Email администратора
+        <input type="email" id="email" name="admin_email" placeholder="admin@example.com" required />
+      </label>
+
+      <label for="password">Пароль администратора
+        <input type="password" id="password" name="admin_password" placeholder="Минимум 6 символов" required />
+      </label>
+
+      <button id="submitBtn" type="submit">Установить и создать администратора</button>
+    </form>
+
+    <div id="msg" class="status" role="status" aria-live="polite"></div>
+    <p class="hint">После установки вы будете перенаправлены на главную страницу.</p>
+  </main>
 
   <script>
-    document.getElementById("installForm").addEventListener("submit", async (e) => {
+    const form = document.getElementById('installForm');
+    const msg = document.getElementById('msg');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      msg.className = 'status';
+      msg.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Установка...';
+
       const payload = {
-        site_language: document.getElementById("lang").value,
-        admin_email: document.getElementById("email").value,
-        admin_password: document.getElementById("password").value
+        site_language: document.getElementById('lang').value,
+        admin_email: document.getElementById('email').value,
+        admin_password: document.getElementById('password').value
       };
-      const res = await fetch('/api/install', {
-        method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (res.ok) {
-        document.getElementById("msg").innerText = data.message;
-        setTimeout(()=> location.href='/', 1000);
-      } else {
-        document.getElementById("msg").innerText = data.detail || JSON.stringify(data);
+
+      try {
+        const res = await fetch('/api/install', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          msg.className = 'status success';
+          msg.textContent = data.message || 'Установка завершена';
+          setTimeout(() => {
+            location.href = '/';
+          }, 1000);
+        } else {
+          msg.className = 'status error';
+          msg.textContent = data.detail || 'Не удалось завершить установку';
+        }
+      } catch (err) {
+        msg.className = 'status error';
+        msg.textContent = 'Сервис временно недоступен';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Установить и создать администратора';
       }
     });
   </script>

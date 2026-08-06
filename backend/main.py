@@ -11,6 +11,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi import BackgroundTasks
 
 from pydantic import BaseModel, EmailStr
+# KYC router (optional)
+try:
+    from modules.kyc import router as kyc_router
+except Exception:
+    kyc_router = None
 import ccxt
 
 # SQLAlchemy
@@ -56,13 +61,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Register optional routers
+if kyc_router is not None:
+    app.include_router(kyc_router)
+
 # DB
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
 engine = create_engine(DATABASE_URL, connect_args=connect_args)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 
 # Models
 class User(Base):
