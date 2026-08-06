@@ -1,3 +1,6 @@
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import ccxt
@@ -26,3 +29,8 @@ def connect_exchange(config: ExchangeConfig):
         return {"status": "success", "message": f"Успешное подключение к {config.exchange_name}"}
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Ошибка API: {str(e)}")
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+@app.get("/app")
+def serve_frontend():
+    return FileResponse("static/index.html")
