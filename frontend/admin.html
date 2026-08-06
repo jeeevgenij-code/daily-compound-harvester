@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Админ-панель — Daily Compound Harvester</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <h1>Админ-панель</h1>
+    <nav>
+      <a href="/">На главную</a>
+      <a href="#" id="logoutBtn">Выйти</a>
+    </nav>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Пользователь</h2>
+      <p id="userInfo">Загрузка данных...</p>
+    </section>
+    <section class="card">
+      <h2>Настройки</h2>
+      <form id="configForm">
+        <label>Ключ настройки<input id="configKey" type="text" placeholder="site_name" /></label>
+        <label>Значение<input id="configValue" type="text" placeholder="Daily Compound Harvester" /></label>
+        <button type="submit">Сохранить</button>
+      </form>
+      <div id="configMsg" class="status"></div>
+    </section>
+  </main>
+  <footer>© 2026 Daily Compound Harvester</footer>
+
+  <script>
+    async function loadUser() {
+      try {
+        const res = await fetch('/api/me');
+        if (!res.ok) throw new Error('not authenticated');
+        const data = await res.json();
+        document.getElementById('userInfo').innerText = `Email: ${data.email} \nAdmin: ${data.is_admin}`;
+      } catch (err) {
+        window.location.href = '/login';
+      }
+    }
+
+    document.getElementById('configForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const key = document.getElementById('configKey').value.trim();
+      const value = document.getElementById('configValue').value.trim();
+      if (!key || !value) return;
+      const res = await fetch('/api/admin/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ [key]: value })
+      });
+      const data = await res.json();
+      const msg = document.getElementById('configMsg');
+      if (res.ok) {
+        msg.className = 'status success';
+        msg.innerText = data.status === 'ok' ? 'Сохранено' : JSON.stringify(data);
+      } else {
+        msg.className = 'status error';
+        msg.innerText = data.detail || 'Ошибка сервера';
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+      e.preventDefault();
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/login';
+    });
+
+    loadUser();
+  </script>
+</body>
+</html>

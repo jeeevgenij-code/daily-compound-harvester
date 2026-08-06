@@ -12,6 +12,7 @@ services:
 
   web:
     build: .
+    command: python run.py
     depends_on:
       - db
     environment:

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KYC — Daily Compound Harvester</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <h1>KYC / Проверка клиента</h1>
+    <nav>
+      <a href="/">На главную</a>
+      <a href="/login">Войти</a>
+    </nav>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Статус KYC</h2>
+      <p>Модуль проверки клиента доступен и готов к интеграции.</p>
+      <button id="checkBtn">Проверить статус</button>
+      <div id="status" class="status"></div>
+    </section>
+  </main>
+  <footer>© 2026 Daily Compound Harvester</footer>
+  <script>
+    document.getElementById('checkBtn').addEventListener('click', async () => {
+      const statusEl = document.getElementById('status');
+      try {
+        const res = await fetch('/api/kyc/status');
+        const data = await res.json();
+        statusEl.className = 'status success';
+        statusEl.innerText = JSON.stringify(data, null, 2);
+      } catch (err) {
+        statusEl.className = 'status error';
+        statusEl.innerText = 'Ошибка запроса KYC.';
+      }
+    });
+  </script>
+</body>
+</html>
